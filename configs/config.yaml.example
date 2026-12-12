@@ -1,0 +1,32 @@
+# HRMS 配置模板。复制为 config.yaml 后填入真实值。
+# 注意：config.yaml 不入库；不要把 LDAP 管理员口令写进这里。
+server:
+  listen: "127.0.0.1:8087"
+
+mysql:
+  # 独立 hrms 库，不要指向 CMDB / Assets / IPMS 的业务库。
+  dsn: "hruser:CHANGE_ME@tcp(192.168.4.100:3306)/hrms?charset=utf8mb4&parseTime=True&loc=Local"
+  max_open_conns: 10
+  max_idle_conns: 5
+  conn_max_lifetime_minutes: 30
+
+auth:
+  provider: "local"
+  session_ttl_hours: 12
+  users:
+    - username: "admin"
+      # 用 ./hrmsd -hash-password 生成后粘贴；示例值不是真实哈希。
+      password_hash: "PASTE_PASSWORD_HASH_HERE"
+
+ldap:
+  # 人员同步开关。false 时 HRMS 照常工作，只把同步标记为失败日志。
+  enabled: false
+  host: "openldap1"
+  port: 389
+  base_dn: "dc=vhengdata,dc=com"
+  # 只用 hr-writer（仅 People/Disabled 写权限），绝不用 cn=admin。
+  bind_dn: "cn=hr-writer,ou=ServiceAccounts,dc=vhengdata,dc=com"
+  bind_password: "CHANGE_ME"
+  people_ou: "ou=People"
+  disabled_ou: "ou=Disabled"
+  timeout_seconds: 5
